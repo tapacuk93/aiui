@@ -93,9 +93,10 @@ class AIUITestCase: XCTestCase {
         }
     }
 
-    /// Runs the main run loop until `cond` holds (or fails after `timeout`).
+    /// Runs the main run loop until `cond` holds (or fails after `timeout`; four times that on CI,
+    /// whose small shared runners can be several times slower).
     func waitUntil(_ timeout: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line, _ cond: () -> Bool) {
-        let end = Date().addingTimeInterval(timeout)
+        let end = Date().addingTimeInterval(timeout * (ProcessInfo.processInfo.environment["CI"] == nil ? 1 : 4))
         while !cond() && Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
         XCTAssertTrue(cond(), "timed out", file: file, line: line)
     }

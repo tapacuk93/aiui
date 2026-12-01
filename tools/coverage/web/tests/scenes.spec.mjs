@@ -449,8 +449,8 @@ test('review and lab results: failing scores repair; component feedback; skipped
   await app.ev(() => { labFor = { frame: document.createElement('iframe'), screen: {} }; runLab({ kind: 'html' }, { base: '', libs: '' }, '<head></head><p>x</p>'); });
   await app.ev(() => { labFor = null; });
   await app.tick(1600);
-  await until(app, () => !!document.querySelector('#lab iframe'));
-  expect(await app.ev(() => document.querySelector('#lab iframe').srcdoc.includes('<head><style>:root'))).toBe(true);
+  // Any lab frame: on a slow machine the scene's own lab may still be there beside this one.
+  await until(app, () => [...document.querySelectorAll('#lab iframe')].some((f) => f.srcdoc.includes('<head><style>:root')));
   await app.ev(() => render());
   expect(await app.ev(() => labFor)).toBe(null);
   // A lab that never reports is removed after 25 s.
