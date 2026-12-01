@@ -15,9 +15,10 @@ test('typing shows the typed circle, matching circles of the screen and known on
     { id: 'a', label: 'Send mail' }, { id: 'b', label: 'Mailbox', hint: 'inbox' }, { id: 'c', label: 'Remail' }, { id: 'd', label: 'Notes', hint: 'mail notes' }, { id: 'e', label: 'Zed' }, { id: 'r', label: 'gone mail', removed: true }] });
   await typeText(app, 'mail');
   await expect(app.page.locator('#write')).toHaveValue('mail');
+  // Known applets arrive from the backend a moment later.
+  await expect.poll(() => labels(app)).toContain('Mail sorter');
   const l = await labels(app);
   expect(l.slice(0, 5)).toEqual(['mail', 'Mailbox', 'Send mail', 'Remail', 'Notes']);
-  expect(l).toContain('Mail sorter'); // a known applet
   await expect(app.page.locator('.circle[data-id="__typed"]')).toHaveClass(/focused/);
   await expect(app.page.locator('.circle[data-id="__typed"] .hint')).toHaveText('as typed');
   // Suggestions after a pause.
